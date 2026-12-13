@@ -31,14 +31,13 @@ Uint8List _getRawOption(Socket socket, RawSocketOption option) =>
     socket.getRawOption(option);
 
 /// Linux's configured overflow uid, or null when it cannot be read or is not
-/// UTF-8 text.
+/// a decimal number. The bytes are taken one character each, so no encoding
+/// can make the read throw.
 int? _linuxOverflowUid() {
   try {
-    final text = File('/proc/sys/kernel/overflowuid').readAsStringSync();
-    return int.tryParse(text.trim());
+    final bytes = File('/proc/sys/kernel/overflowuid').readAsBytesSync();
+    return int.tryParse(String.fromCharCodes(bytes).trim());
   } on FileSystemException {
-    return null;
-  } on FormatException {
     return null;
   }
 }

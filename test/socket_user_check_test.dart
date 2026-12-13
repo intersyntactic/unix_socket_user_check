@@ -296,6 +296,17 @@ void main() {
         markTestSkipped('peer credentials are only read on Linux and macOS');
         return;
       }
+      if (Kernel.current == Kernel.linux) {
+        try {
+          File('/proc/sys/kernel/overflowuid').readAsBytesSync();
+        } on FileSystemException {
+          markTestSkipped(
+            'this host has no readable overflow uid, so the '
+            'reader refuses every peer by design',
+          );
+          return;
+        }
+      }
       final result = await Process.run('id', ['-u']);
       final uid = int.parse(
         (result.stdout as String).trim(),
