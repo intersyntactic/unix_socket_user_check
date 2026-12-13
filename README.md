@@ -4,6 +4,9 @@ Decides whether the user on the other end of a Unix-domain socket may connect, f
 the kernel's peer credentials: Linux's `SO_PEERCRED`, macOS's `LOCAL_PEERCRED`.
 
 ```dart
+import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
+import 'package:is_unix_socket_user_check/is_unix_socket_user_check.dart';
+
 final check = SocketUserCheck.only(UserId.parse(caller)!);
 
 Future<void> serve(Socket socket) async {
@@ -35,6 +38,7 @@ Future<void> serve(Socket socket) async {
 | `ReadFailed(exception)` | `getsockopt` threw; `osError` carries the errno |
 | `ShortAnswer(length:, expected:)` | fewer bytes than the struct holds |
 | `OverflowUid(uid)` | Linux's configured overflow uid |
+| `OverflowUidUnknown()` | Linux's configured overflow uid could not be read |
 | `UnknownXucredVersion(version)` | a macOS `xucred` of a layout this reader does not know |
 | `RefusedUid(uid)` | a uid `UserId.parse` refuses (below) |
 
@@ -59,7 +63,9 @@ say it does not know a user, so none can be in an allow list:
 | 4294967295 | `(uid_t)-1`, reported by Linux for a peer with no credentials |
 
 On Linux the reader also refuses the overflow uid configured in
-`/proc/sys/kernel/overflowuid` when it is not 65534.
+`/proc/sys/kernel/overflowuid` when it is not 65534. When that file cannot be
+read as a 32-bit id, an unmapped peer cannot be told from a real user, so the
+reader names no user at all (`OverflowUidUnknown`).
 
 The option buffer starts as all ones, so a uid the kernel never wrote reads as
 `(uid_t)-1` and is refused, never as root's 0.

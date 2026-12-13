@@ -96,7 +96,11 @@ final class SocketUserReader {
   SocketUserReading _linux(Socket socket) =>
       _read(socket, _linuxLevel, _linuxOption, _ucredLength, (ucred) {
         final uid = ucred.getUint32(_uidOffset, Endian.host);
-        if (uid == _overflowUid()) return Unread(OverflowUid(uid));
+        final overflow = _overflowUid();
+        if (overflow == null || overflow < 0 || overflow > 0xFFFFFFFF) {
+          return const Unread(OverflowUidUnknown());
+        }
+        if (uid == overflow) return Unread(OverflowUid(uid));
         return _user(uid);
       });
 

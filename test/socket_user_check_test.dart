@@ -79,16 +79,24 @@ void main() {
       );
     });
 
-    test('refuses 65534 when the overflow uid cannot be read', () {
+    test('names no user when the overflow uid cannot be read', () {
       final reader = answering(
         Kernel.linux,
-        struct(12, first: 42, uid: 65534),
+        struct(12, first: 42, uid: 2000),
         overflowUid: null,
       );
-      expect(
-        reader.read(client),
-        isUnread(isA<RefusedUid>().having((w) => w.uid, 'uid', 65534)),
-      );
+      expect(reader.read(client), isUnread(isA<OverflowUidUnknown>()));
+    });
+
+    test('names no user when the overflow uid is outside uid_t', () {
+      for (final overflow in [-2, 4294967296]) {
+        final reader = answering(
+          Kernel.linux,
+          struct(12, first: 42, uid: 2000),
+          overflowUid: overflow,
+        );
+        expect(reader.read(client), isUnread(isA<OverflowUidUnknown>()));
+      }
     });
 
     test('refuses a peer with no credentials', () {
@@ -154,6 +162,7 @@ void main() {
       ),
       ShortAnswer(length: 4, expected: 12),
       OverflowUid(65534),
+      OverflowUidUnknown(),
       UnknownXucredVersion(1),
       RefusedUid(4294967295),
     ];
