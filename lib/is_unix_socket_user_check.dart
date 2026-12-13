@@ -4,5 +4,4 @@ library;
 export 'src/socket_user_check.dart';
 export 'src/socket_user_reader.dart';
 export 'src/socket_user_verdict.dart';
-export 'src/user_id.dart';
 export 'src/why_unread.dart';

@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
+
 import 'socket_user_verdict.dart';
-import 'user_id.dart';
 import 'why_unread.dart';
 
 /// The kernels whose peer credentials [SocketUserReader] knows how to read.

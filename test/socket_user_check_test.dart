@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
 import 'package:is_unix_socket_user_check/is_unix_socket_user_check.dart';
 import 'package:test/test.dart';
 
@@ -50,25 +51,6 @@ void main() {
     client.destroy();
     await server.close();
     await directory.delete(recursive: true);
-  });
-
-  group('UserId.parse', () {
-    test('takes an ordinary uid and root', () {
-      expect(UserId.parse(501)?.number, 501);
-      expect(UserId.parse(0)?.number, 0);
-    });
-
-    test('refuses the overflow uid, nobody and (uid_t)-1', () {
-      expect(UserId.parse(65534), isNull);
-      expect(UserId.parse(4294967294), isNull);
-      expect(UserId.parse(4294967295), isNull);
-    });
-
-    test('refuses numbers outside uid_t', () {
-      expect(UserId.parse(-1), isNull);
-      expect(UserId.parse(-2), isNull);
-      expect(UserId.parse(4294967296), isNull);
-    });
   });
 
   group('SocketUserReader on Linux', () {

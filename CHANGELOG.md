@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- `UserId` lives in `is_logbook_format` (0.8.0 and later) and is no longer
+  exported here. Import it from `package:is_logbook_format/is_logbook_format.dart`.
+
 ## 0.2.1
 
 - `ReadFailed.toString` turns line breaks in the exception's text into
