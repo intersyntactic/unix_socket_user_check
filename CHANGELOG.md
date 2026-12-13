@@ -2,7 +2,7 @@
 
 ## 0.3.0
 
-- `UserId` lives in `is_logbook_format` (0.8.0 and later) and is no longer
+- `UserId` lives in `is_logbook_format` (0.9.0 and later) and is no longer
   exported here. Import it from `package:is_logbook_format/is_logbook_format.dart`.
 - On Linux, when `/proc/sys/kernel/overflowuid` cannot be read as a 32-bit id,
   `read` answers `Unread(OverflowUidUnknown())` instead of naming the peer.
