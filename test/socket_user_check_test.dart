@@ -88,6 +88,18 @@ void main() {
       expect(reader.read(client), isUnread(isA<OverflowUidUnknown>()));
     });
 
+    test('refuses 65534 when the configured overflow uid is another', () {
+      final reader = answering(
+        Kernel.linux,
+        struct(12, first: 42, uid: 65534),
+        overflowUid: 2000,
+      );
+      expect(
+        reader.read(client),
+        isUnread(isA<RefusedUid>().having((w) => w.uid, 'uid', 65534)),
+      );
+    });
+
     test('names no user when the overflow uid is outside uid_t', () {
       for (final overflow in [-2, 4294967296]) {
         final reader = answering(
@@ -280,14 +292,14 @@ void main() {
   test(
     'the running kernel names this process as the user on the other end',
     () async {
-      final result = await Process.run('id', ['-u']);
-      final uid = int.parse(
-        (result.stdout as String).trim(),
-      ); // cast-ok: Process.run decodes stdout to a String by default.
       if (Kernel.current == Kernel.other) {
         markTestSkipped('peer credentials are only read on Linux and macOS');
         return;
       }
+      final result = await Process.run('id', ['-u']);
+      final uid = int.parse(
+        (result.stdout as String).trim(),
+      ); // cast-ok: Process.run decodes stdout to a String by default.
       expect(SocketUserReader().read(client), isUserRead(uid));
       expect(
         SocketUserCheck.only(UserId.parse(uid)!).decide(client),

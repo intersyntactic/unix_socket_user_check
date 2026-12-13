@@ -30,12 +30,15 @@ typedef ReadSocketOption = Uint8List Function(
 Uint8List _getRawOption(Socket socket, RawSocketOption option) =>
     socket.getRawOption(option);
 
-/// Linux's configured overflow uid, or null when it cannot be read.
+/// Linux's configured overflow uid, or null when it cannot be read or is not
+/// UTF-8 text.
 int? _linuxOverflowUid() {
   try {
     final text = File('/proc/sys/kernel/overflowuid').readAsStringSync();
     return int.tryParse(text.trim());
   } on FileSystemException {
+    return null;
+  } on FormatException {
     return null;
   }
 }
