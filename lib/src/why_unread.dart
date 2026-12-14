@@ -62,6 +62,16 @@ final class OverflowUid extends WhyUnread {
   String toString() => 'the kernel reported the overflow uid $uid';
 }
 
+/// Linux's configured overflow uid could not be read as a 32-bit id, so an
+/// unmapped peer could not be told from a real user and no user is named.
+final class OverflowUidUnknown extends WhyUnread {
+  const OverflowUidUnknown();
+
+  @override
+  String toString() =>
+      'the overflow uid in /proc/sys/kernel/overflowuid could not be read';
+}
+
 /// macOS answered with an `xucred` whose `cr_version` is not
 /// `XUCRED_VERSION`, so its layout is unknown.
 final class UnknownXucredVersion extends WhyUnread {

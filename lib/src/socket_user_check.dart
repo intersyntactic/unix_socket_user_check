@@ -1,8 +1,9 @@
 import 'dart:io';
 
+import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
+
 import 'socket_user_reader.dart';
 import 'socket_user_verdict.dart';
-import 'user_id.dart';
 
 /// Decides whether a socket's user may connect: only when the kernel names its
 /// user and that user is one of the allowed ones. A connection whose user cannot

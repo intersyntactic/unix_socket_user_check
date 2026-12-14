@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
 import 'package:is_unix_socket_user_check/is_unix_socket_user_check.dart';
 import 'package:test/test.dart';
 
@@ -52,25 +53,6 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  group('UserId.parse', () {
-    test('takes an ordinary uid and root', () {
-      expect(UserId.parse(501)?.number, 501);
-      expect(UserId.parse(0)?.number, 0);
-    });
-
-    test('refuses the overflow uid, nobody and (uid_t)-1', () {
-      expect(UserId.parse(65534), isNull);
-      expect(UserId.parse(4294967294), isNull);
-      expect(UserId.parse(4294967295), isNull);
-    });
-
-    test('refuses numbers outside uid_t', () {
-      expect(UserId.parse(-1), isNull);
-      expect(UserId.parse(-2), isNull);
-      expect(UserId.parse(4294967296), isNull);
-    });
-  });
-
   group('SocketUserReader on Linux', () {
     test('reads the uid after the pid', () {
       final reader = answering(Kernel.linux, struct(12, first: 42, uid: 1000));
@@ -97,16 +79,36 @@ void main() {
       );
     });
 
-    test('refuses 65534 when the overflow uid cannot be read', () {
+    test('names no user when the overflow uid cannot be read', () {
+      final reader = answering(
+        Kernel.linux,
+        struct(12, first: 42, uid: 2000),
+        overflowUid: null,
+      );
+      expect(reader.read(client), isUnread(isA<OverflowUidUnknown>()));
+    });
+
+    test('refuses 65534 when the configured overflow uid is another', () {
       final reader = answering(
         Kernel.linux,
         struct(12, first: 42, uid: 65534),
-        overflowUid: null,
+        overflowUid: 2000,
       );
       expect(
         reader.read(client),
         isUnread(isA<RefusedUid>().having((w) => w.uid, 'uid', 65534)),
       );
+    });
+
+    test('names no user when the overflow uid is outside uid_t', () {
+      for (final overflow in [-2, 4294967296]) {
+        final reader = answering(
+          Kernel.linux,
+          struct(12, first: 42, uid: 2000),
+          overflowUid: overflow,
+        );
+        expect(reader.read(client), isUnread(isA<OverflowUidUnknown>()));
+      }
     });
 
     test('refuses a peer with no credentials', () {
@@ -172,6 +174,7 @@ void main() {
       ),
       ShortAnswer(length: 4, expected: 12),
       OverflowUid(65534),
+      OverflowUidUnknown(),
       UnknownXucredVersion(1),
       RefusedUid(4294967295),
     ];
@@ -289,14 +292,25 @@ void main() {
   test(
     'the running kernel names this process as the user on the other end',
     () async {
-      final result = await Process.run('id', ['-u']);
-      final uid = int.parse(
-        (result.stdout as String).trim(),
-      ); // cast-ok: Process.run decodes stdout to a String by default.
       if (Kernel.current == Kernel.other) {
         markTestSkipped('peer credentials are only read on Linux and macOS');
         return;
       }
+      if (Kernel.current == Kernel.linux) {
+        try {
+          File('/proc/sys/kernel/overflowuid').readAsBytesSync();
+        } on FileSystemException {
+          markTestSkipped(
+            'this host has no readable overflow uid, so the '
+            'reader refuses every peer by design',
+          );
+          return;
+        }
+      }
+      final result = await Process.run('id', ['-u']);
+      final uid = int.parse(
+        (result.stdout as String).trim(),
+      ); // cast-ok: Process.run decodes stdout to a String by default.
       expect(SocketUserReader().read(client), isUserRead(uid));
       expect(
         SocketUserCheck.only(UserId.parse(uid)!).decide(client),

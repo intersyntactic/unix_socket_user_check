@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
+
 import 'socket_user_verdict.dart';
-import 'user_id.dart';
 import 'why_unread.dart';
 
 /// The kernels whose peer credentials [SocketUserReader] knows how to read.
@@ -29,11 +30,13 @@ typedef ReadSocketOption = Uint8List Function(
 Uint8List _getRawOption(Socket socket, RawSocketOption option) =>
     socket.getRawOption(option);
 
-/// Linux's configured overflow uid, or null when it cannot be read.
+/// Linux's configured overflow uid, or null when it cannot be read or is not
+/// a decimal number. The bytes are taken one character each, so no encoding
+/// can make the read throw.
 int? _linuxOverflowUid() {
   try {
-    final text = File('/proc/sys/kernel/overflowuid').readAsStringSync();
-    return int.tryParse(text.trim());
+    final bytes = File('/proc/sys/kernel/overflowuid').readAsBytesSync();
+    return int.tryParse(String.fromCharCodes(bytes).trim());
   } on FileSystemException {
     return null;
   }
@@ -95,7 +98,11 @@ final class SocketUserReader {
   SocketUserReading _linux(Socket socket) =>
       _read(socket, _linuxLevel, _linuxOption, _ucredLength, (ucred) {
         final uid = ucred.getUint32(_uidOffset, Endian.host);
-        if (uid == _overflowUid()) return Unread(OverflowUid(uid));
+        final overflow = _overflowUid();
+        if (overflow == null || overflow < 0 || overflow > 0xFFFFFFFF) {
+          return const Unread(OverflowUidUnknown());
+        }
+        if (uid == overflow) return Unread(OverflowUid(uid));
         return _user(uid);
       });
 

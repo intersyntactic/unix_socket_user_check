@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- `UserId` lives in `is_logbook_format` (0.9.0 and later) and is no longer
+  exported here. Import it from `package:is_logbook_format/is_logbook_format.dart`.
+- On Linux, when `/proc/sys/kernel/overflowuid` cannot be read as a 32-bit id,
+  `read` answers `Unread(OverflowUidUnknown())` instead of naming the peer.
+  Before, a configured overflow uid other than 65534 could then pass as a real
+  user. `OverflowUidUnknown` is a new `WhyUnread` case.
+
 ## 0.2.1
 
 - `ReadFailed.toString` turns line breaks in the exception's text into

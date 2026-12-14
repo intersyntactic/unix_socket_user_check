@@ -1,4 +1,5 @@
-import 'user_id.dart';
+import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
+
 import 'why_unread.dart';
 
 /// What `SocketUserReader.read` found on the other end of a socket: a user,
