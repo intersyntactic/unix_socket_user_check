@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
+import 'package:is_logbook_vocabulary/is_logbook_vocabulary.dart' show UserId;
 
 import 'socket_user_verdict.dart';
 import 'why_unread.dart';
