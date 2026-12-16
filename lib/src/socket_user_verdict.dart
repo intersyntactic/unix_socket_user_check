@@ -1,4 +1,4 @@
-import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
+import 'package:is_logbook_vocabulary/is_logbook_vocabulary.dart' show UserId;
 
 import 'why_unread.dart';
 

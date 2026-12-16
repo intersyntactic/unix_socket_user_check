@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- `UserId` comes from `is_logbook_vocabulary` 0.10.0, the new name of
+  `is_logbook_format`. Import it from
+  `package:is_logbook_vocabulary/is_logbook_vocabulary.dart`. It is the same
+  code under a different package, so it is a different Dart type from the
+  format's `UserId`.
+
 ## 0.3.0
 
 - `UserId` lives in `is_logbook_format` (0.9.0 and later) and is no longer

@@ -4,7 +4,7 @@ Decides whether the user on the other end of a Unix-domain socket may connect, f
 the kernel's peer credentials: Linux's `SO_PEERCRED`, macOS's `LOCAL_PEERCRED`.
 
 ```dart
-import 'package:is_logbook_format/is_logbook_format.dart' show UserId;
+import 'package:is_logbook_vocabulary/is_logbook_vocabulary.dart' show UserId;
 import 'package:is_unix_socket_user_check/is_unix_socket_user_check.dart';
 
 final check = SocketUserCheck.only(UserId.parse(caller)!);
@@ -52,7 +52,7 @@ why a peer was refused.
 There is no nullable uid to compare. `decide` answers `Unread` whenever the user
 cannot be read, and `Unread` is not `Allowed`.
 
-`UserId` comes from `is_logbook_format`, so a logbook entry and an allow list
+`UserId` comes from `is_logbook_vocabulary`, so a logbook entry and an allow list
 name a user with the same type. `UserId.parse` refuses the ids a kernel uses to
 say it does not know a user, so none can be in an allow list:
 
