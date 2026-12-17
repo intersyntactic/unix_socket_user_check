@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Depends on `is_logbook_vocabulary` ^0.11.0. Nothing this package uses
+  changed: 0.11.0 renames `Kind.airlockDecisionOnAction` to
+  `Kind.flightDirectorDecisionOnAction`. It is a breaking release because
+  callers must move to the same vocabulary version.
+
 ## 0.4.0
 
 - `UserId` comes from `is_logbook_vocabulary` 0.10.0, the new name of
