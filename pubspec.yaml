@@ -3,14 +3,14 @@ description: >-
   Decides whether the user on the other end of a Unix-domain socket may connect,
   from the kernel's peer credentials. A peer whose user cannot be read is
   denied, and the overflow uid can never be in an allow list.
-version: 0.4.0
+version: 0.5.0
 repository: https://github.com/intersyntactic/unix_socket_user_check
 
 environment:
   sdk: ^3.13.0
 
 dependencies:
-  is_logbook_vocabulary: ^0.10.0
+  is_logbook_vocabulary: ^0.11.0
 
 dev_dependencies:
   lints: ^6.1.0
