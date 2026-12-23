@@ -47,6 +47,38 @@ Every case's `toString` is one line fit for a log.
 `allows`, which returns a bool, still works but is deprecated: a bool cannot say
 why a peer was refused.
 
+## A socket handed over as a file descriptor
+
+A process started by systemd socket activation with `Accept=yes` holds the
+accepted connection as a file descriptor: fd 3 by default (`SD_LISTEN_FDS_START`),
+or fd 0 when the unit sets `StandardInput=socket`. dart:io cannot turn an
+inherited descriptor into a `Socket`, so `readDescriptor` and `decideDescriptor`
+take the descriptor instead and answer the same readings and verdicts:
+
+```dart
+switch (check.decideDescriptor(3)) {
+  case Allowed():
+    break;
+  case final refused:
+    stderr.writeln('refused a peer: $refused');
+    exit(1);
+}
+```
+
+They call libc's `getsockopt` through dart:ffi with the same options and struct
+decoding as the `Socket` read. A descriptor that is not open, or is not a
+socket, is `Unread(ReadFailed(...))` carrying the errno (`EBADF`, `ENOTSOCK`).
+On a connection accepted from a listening socket, the kernel names the user who
+called `connect`, not the owner of the listening socket.
+
+A listening socket has no peer, and is refused with `ENOTCONN`. This matters
+under `Accept=no`, where the descriptor systemd hands over is the listening
+socket itself: Linux answers `SO_PEERCRED` on it with the user who called
+`listen`, so on Linux the reader asks `SO_ACCEPTCONN` first. macOS refuses
+`LOCAL_PEERCRED` on a listening socket by itself. A descriptor outside a C
+`int` is refused with `EBADF` before any read, since dart:ffi would pass on
+only its low 32 bits.
+
 ## Unknown is denied
 
 There is no nullable uid to compare. `decide` answers `Unread` whenever the user
@@ -80,9 +112,17 @@ deprecated for the same reason as `allows`.
 
 ## Tests
 
-`SocketUserReader` takes the socket read and the `/proc` read as functions, so a
-test can fake the kernel's answer. One test reads the running kernel's answer
-for a real socket pair.
+`SocketUserReader` takes the socket read, the descriptor read and the `/proc`
+read as functions, so a test can fake the kernel's answer. Three tests read the
+running kernel's answer for real sockets: one through a `Socket`, one through
+a descriptor from `socketpair`, and one through a listening descriptor. To run them on Linux from a Mac:
+
+```sh
+git ls-files -co --exclude-standard | grep -v pubspec.lock |
+  COPYFILE_DISABLE=1 tar --no-xattrs -cf - -T - |
+  docker run --rm -i -u 1000:1000 -e HOME=/tmp dart:stable sh -c \
+    'mkdir /tmp/w && cd /tmp/w && tar -xf - && dart pub get && dart test'
+```
 
 ```sh
 dart analyze --fatal-infos

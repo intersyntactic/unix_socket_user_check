@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.1
+
+- `SocketUserReader.readDescriptor(int)` and
+  `SocketUserCheck.decideDescriptor(int)` read the peer's user from a file
+  descriptor, such as one handed over by systemd socket activation, through
+  libc's `getsockopt`. They answer the same readings and verdicts as `read`
+  and `decide`; a descriptor that is not an open socket is
+  `Unread(ReadFailed(...))` with the errno. A listening socket is refused with
+  `ENOTCONN` (on Linux, `SO_PEERCRED` would name the user who called
+  `listen`), and a descriptor outside a C `int` with `EBADF`.
+- `SocketUserReader` takes the descriptor read as `readDescriptorOption`, so a
+  test can fake it.
+
 ## 0.5.0
 
 - Depends on `is_logbook_vocabulary` ^0.11.0. Nothing this package uses

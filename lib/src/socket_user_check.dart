@@ -24,7 +24,15 @@ final class SocketUserCheck {
 
   /// Whether the user on the other end of [socket] may connect, and if not,
   /// why. Admit the peer only on [Allowed].
-  SocketUserVerdict decide(Socket socket) => switch (_reader.read(socket)) {
+  SocketUserVerdict decide(Socket socket) => _verdict(_reader.read(socket));
+
+  /// Whether the user on the other end of the socket open as file
+  /// [descriptor] may connect, and if not, why. Admit the peer only on
+  /// [Allowed].
+  SocketUserVerdict decideDescriptor(int descriptor) =>
+      _verdict(_reader.readDescriptor(descriptor));
+
+  SocketUserVerdict _verdict(SocketUserReading reading) => switch (reading) {
     UserRead(:final user) when _allowed.contains(user) => Allowed(user),
     UserRead(:final user) => NotAllowed(user, _allowed),
     final Unread unread => unread,
