@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Depends on `is_logbook_vocabulary` ^0.12.0. Nothing this package uses
+  changed: 0.12.0 adds `Kind.kindsEachUserMaySend` and drops `LogbookEntry`
+  and `EntryHash`. It is a breaking release because callers must move to the
+  same vocabulary version.
+
 ## 0.5.1
 
 - `SocketUserReader.readDescriptor(int)` and
